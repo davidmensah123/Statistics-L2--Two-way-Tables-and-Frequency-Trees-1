@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GCSE Maths: Two-Way Tables &amp; Frequency Trees</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter & Kalam -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- MathJax Configuration for TeX formulas -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)'], ['$', '$']],
+                displayMath: [['\\[', '\\]'], ['$$', '$$']]
+            },
+            options: {
+                enableMenu: false
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+        }
+        .handwritten {
+            font-family: 'Kalam', cursive;
+        }
+        /* Grey school graph paper grid background */
+        .grid-bg {
+            background-color: #f1f5f9;
+            background-image: 
+                linear-gradient(to right, rgba(148, 163, 184, 0.25) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(148, 163, 184, 0.25) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        canvas, svg {
+            touch-action: none;
+        }
+        .node-circle {
+            transition: all 0.3s ease;
+        }
+        .node-circle:hover {
+            filter: drop-shadow(0 0 8px rgba(99, 102, 241, 0.6));
+            transform: scale(1.03);
+        }
+    </style>
+</head>
+<body class="grid-bg min-h-screen text-slate-800 flex flex-col pb-12">
+
+    <!-- HEADER BAR -->
+    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b-4 border-indigo-600 shadow-md px-6 py-4">
+        <div class="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
+                    <i class="fa-solid fa-sitemap text-indigo-600"></i> GCSE Maths: Two-Way Tables &amp; Frequency Trees
+                </h1>
+                <p class="text-xs text-slate-500 font-semibold mt-0.5">Representing Bivariate Categorical Data, Branch Sum Rules, Percentages &amp; Conditional Probabilities</p>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <!-- Dynamic Progress Tracker -->
+                <div class="flex items-center gap-3 bg-slate-50 border-2 border-slate-200 rounded-xl p-2.5 shadow-inner">
+                    <div class="text-right">
+                        <p class="text-[9px] text-slate-500 font-bold uppercase tracking-wider">Tasks Completed</p>
+                        <p class="text-xs font-extrabold text-indigo-800" id="progress-score">0 / 5 Completed</p>
+                    </div>
+                    <div class="w-20 md:w-28 bg-slate-200 h-3 rounded-full overflow-hidden relative border border-slate-300">
+                        <div id="progress-bar-fill" class="bg-indigo-600 h-full w-0 transition-all duration-700"></div>
+                    </div>
+                    <div class="pl-2 border-l-2 border-slate-300 text-center">
+                        <p class="text-[9px] text-slate-500 font-bold uppercase tracking-wider">Stars</p>
+                        <p class="text-sm font-black text-amber-500 flex items-center justify-center gap-1">
+                            <i class="fa-solid fa-star animate-bounce"></i> 
+                            <span id="stars-count" class="text-slate-900">0</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Notification Toast Popup -->
+    <div id="notification-toast" class="fixed top-24 right-4 z-50 max-w-sm w-full bg-slate-900 text-white p-4 rounded-xl shadow-2xl border-2 border-indigo-500 transform translate-x-full opacity-0 transition-all duration-300 pointer-events-none flex items-start gap-3">
+        <div class="p-1.5 rounded-full bg-indigo-600 text-white shrink-0" id="toast-icon">
+            <i class="fa-solid fa-circle-info"></i>
+        </div>
+        <div>
+            <h4 class="font-bold text-sm" id="toast-title">Notice</h4>
+            <p class="text-xs text-slate-300 mt-0.5" id="toast-message">Feedback statement.</p>
+        </div>
+    </div>
+
+    <!-- MAIN CONTAINER -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 md:px-8 mt-8 space-y-8">
+
+        <!-- LEARNING OBJECTIVES CARD -->
+        <section class="bg-white rounded-2xl border-2 border-indigo-200 shadow-md p-6 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-3 h-full bg-indigo-600"></div>
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-indigo-100 flex items-center justify-center text-indigo-700 text-xl font-black">
+                    <i class="fa-solid fa-bullseye"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">Learning Objectives</h2>
+                    <p class="text-xs text-slate-500">By the end of this interactive lesson, you will be able to:</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-start gap-3 hover:border-indigo-400 transition-all">
+                    <div class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5">1</div>
+                    <div>
+                        <h3 class="font-bold text-xs text-slate-900 mb-1">Construct &amp; Complete Two-Way Tables</h3>
+                        <p class="text-[11px] text-slate-600 leading-relaxed">Organise bivariate population data into cross-classified rows and columns, verifying row totals, column totals, and grand totals.</p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-start gap-3 hover:border-amber-400 transition-all">
+                    <div class="w-7 h-7 rounded-lg bg-amber-500 text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5">2</div>
+                    <div>
+                        <h3 class="font-bold text-xs text-slate-900 mb-1">Build &amp; Solve Frequency Trees</h3>
+                        <p class="text-[11px] text-slate-600 leading-relaxed">Understand the fundamental branch sum rule \(N_{\text{parent}} = \sum N_{\text{children}}\) and calculate missing frequencies across multi-tier branch nodes.</p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-start gap-3 hover:border-emerald-400 transition-all">
+                    <div class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5">3</div>
+                    <div>
+                        <h3 class="font-bold text-xs text-slate-900 mb-1">Extract Fractions, % &amp; Probabilities</h3>
+                        <p class="text-[11px] text-slate-600 leading-relaxed">Calculate exact fractions, percentages, and conditional probabilities \(P(A \mid B)\) directly from two-way tables and frequency tree endpoints.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 0: INTERACTIVE TWO-WAY TABLE & FREQUENCY TREE LAB -->
+        <section class="bg-white rounded-2xl border-2 border-slate-200 shadow-xl p-6 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-3 h-full bg-indigo-600"></div>
+            
+            <div class="flex items-center justify-between mb-6 flex-wrap gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-100 flex items-center justify-center text-indigo-800 text-xl font-black">0</div>
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">Interactive Geometry &amp; Data Engine</h2>
+                        <p class="text-sm text-slate-500">Manipulate frequencies, auto-calculate missing nodes, and explore live two-way tables &amp; frequency trees!</p>
+                    </div>
+                </div>
+                
+                <!-- Simulator Mode Tabs -->
+                <div class="flex items-center bg-slate-100 p-1.5 rounded-xl border border-slate-200 gap-1 flex-wrap" id="sim-tabs">
+                    <button onclick="switchSimMode('table')" id="sim-tab-table" class="px-3 py-1.5 bg-indigo-600 text-white font-bold rounded-lg text-xs shadow transition-all">
+                        Two-Way Table Builder
+                    </button>
+                    <button onclick="switchSimMode('tree')" id="sim-tab-tree" class="px-3 py-1.5 bg-slate-200 text-slate-700 hover:bg-slate-300 font-bold rounded-lg text-xs transition-all">
+                        Interactive Frequency Tree
+                    </button>
+                </div>
+            </div>
+
+            <!-- Simulator Workspace -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- Main Controls & Visualizer Canvas -->
+                <div class="lg:col-span-8 space-y-4">
+                    
+                    <!-- Control Bar -->
+                    <div class="flex items-center justify-between bg-slate-900 text-white p-3 rounded-xl border border-slate-800 flex-wrap gap-2">
+                        <div class="flex items-center gap-2 flex-wrap" id="sim-control-left">
+                            <span class="text-xs font-bold text-indigo-300"><i class="fa-solid fa-sliders text-amber-400 mr-1"></i> Preset Data:</span>
+                            <button onclick="loadSimPreset('preset1')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 rounded-lg text-[11px] font-bold">
+                                Streaming TV Survey (N=120)
+                            </button>
+                            <button onclick="loadSimPreset('preset2')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 rounded-lg text-[11px] font-bold">
+                                Hot Chocolate &amp; Marshmallows (N=115)
+                            </button>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button onclick="resetSimData()" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-rose-950 text-rose-300 border border-slate-700 flex items-center gap-1">
+                                <i class="fa-solid fa-rotate-left"></i> Reset Values
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Visualizer Container -->
+                    <div class="bg-slate-950 p-4 rounded-2xl border-2 border-indigo-500/40 shadow-xl min-h-[380px] relative flex flex-col justify-between overflow-x-auto" id="sim-canvas-container">
+                        <div id="sim-visual-content" class="w-full flex items-center justify-center min-h-[320px]">
+                            <!-- Dynamically rendered visualizer -->
+                        </div>
+
+                        <!-- Live Readout Footer Bar -->
+                        <div class="flex items-center justify-between gap-3 bg-slate-900/90 border border-slate-700 p-2.5 rounded-xl text-xs text-slate-200 shadow backdrop-blur-md mt-3">
+                            <div class="flex items-center gap-4 flex-wrap font-mono text-[11px]">
+                                <span>Grand Total \(N\): <strong class="text-indigo-400" id="readout-total">120</strong></span>
+                                <span>Category A Sum: <strong class="text-amber-400" id="readout-catA">55</strong></span>
+                                <span>Category B Sum: <strong class="text-emerald-400" id="readout-catB">65</strong></span>
+                            </div>
+                            <div class="text-[11px] font-mono text-emerald-400 font-bold" id="readout-status">
+                                <i class="fa-solid fa-check-circle mr-1"></i> Branch Sums Verified
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Calculated Metrics Panel -->
+                <div class="lg:col-span-4 bg-slate-900 text-white p-5 rounded-2xl border-2 border-indigo-500/40 shadow-xl space-y-4">
+                    <div class="border-b border-slate-800 pb-3 flex items-center justify-between">
+                        <span class="text-xs font-bold text-amber-400 uppercase tracking-wider" id="metric-panel-title">Live Probability Metrics</span>
+                        <span class="px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 text-[10px] font-bold border border-indigo-500/30">Auto Computed</span>
+                    </div>
+
+                    <div class="space-y-3" id="metric-readouts-container">
+                        <!-- Dynamic readout metrics -->
+                    </div>
+
+                    <div class="p-3 bg-indigo-950/70 border border-indigo-500/30 rounded-xl text-indigo-200 text-[11px] leading-relaxed">
+                        <i class="fa-solid fa-lightbulb text-amber-400 mr-1"></i> <strong>Fundamental Principle:</strong> At every junction in a frequency tree, the sum of the child branch frequencies MUST equal the parent node frequency ($N_{\text{parent}} = \sum N_{\text{child}}$).
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECTION 1: KEY RULES & PRINCIPLES -->
+        <section class="bg-white rounded-2xl border-2 border-indigo-200 shadow-lg p-6 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-3 h-full bg-indigo-600"></div>
+            <div class="flex items-center justify-between mb-6 flex-wrap gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-700 text-xl font-black">1</div>
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">Key Rules &amp; Structural Principles</h2>
+                        <p class="text-sm text-slate-500">Master two-way table row/column totals and frequency tree branch addition laws.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Concept Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs mb-8">
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 hover:border-indigo-400 transition-all">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-sm"><i class="fa-solid fa-table-cells"></i></span>
+                        <h4 class="font-bold text-slate-900 text-sm">Two-Way Table Structure</h4>
+                    </div>
+                    <p class="text-slate-600 leading-relaxed">A two-way table displays bivariate categorical data. The sum of each row equals the row total, the sum of each column equals the column total, and the grand total is at the bottom-right corner.</p>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 hover:border-indigo-400 transition-all">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 font-bold flex items-center justify-center text-sm"><i class="fa-solid fa-code-branch"></i></span>
+                        <h4 class="font-bold text-slate-900 text-sm">Branch Sum Rule</h4>
+                    </div>
+                    <p class="text-slate-600 leading-relaxed">In a frequency tree, every parent circle splits into two or more sub-branches. The parent frequency equals the sum of its child branch frequencies: \(N_{\text{parent}} = A + B\).</p>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 hover:border-indigo-400 transition-all">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center text-sm"><i class="fa-solid fa-percent"></i></span>
+                        <h4 class="font-bold text-slate-900 text-sm">Extracting Probabilities</h4>
+                    </div>
+                    <p class="text-slate-600 leading-relaxed">To find the probability or fraction for a specific outcome, divide the endpoint node frequency by the total population: \(P(\text{Outcome}) = \frac{\text{Endpoint Frequency}}{\text{Total Population}}\).</p>
+                </div>
+            </div>
+
+            <!-- Quickfire Node Sum Interactive Tool -->
+            <div class="bg-slate-900 text-white p-5 rounded-2xl border border-slate-800 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3 flex-wrap gap-2">
+                    <div>
+                        <h3 class="font-bold text-amber-300 text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-bolt text-amber-400"></i> Quickfire Tree Node Calculator
+                        </h3>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Test branch addition rules by entering missing node frequencies.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                    <!-- Check 1 -->
+                    <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2">
+                        <p class="font-bold text-indigo-300">Node Sum: 42 Total</p>
+                        <p class="text-slate-400 text-[11px]">Parent node = 42. Child A = 24. Find Child B.</p>
+                        <div class="flex items-center gap-2">
+                            <input type="number" id="quick-input-1" placeholder="Val..." class="w-20 px-2 py-1 rounded bg-slate-800 border border-slate-700 text-white text-xs font-mono">
+                            <button onclick="checkQuickNode(1, 18)" class="px-2.5 py-1 bg-indigo-600 text-white font-bold rounded text-xs">Check</button>
+                        </div>
+                        <p id="quick-res-1" class="text-[10px] font-bold hidden"></p>
+                    </div>
+
+                    <!-- Check 2 -->
+                    <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2">
+                        <p class="font-bold text-amber-300">Child Addition</p>
+                        <p class="text-slate-400 text-[11px]">Child A = 37, Child B = 28. Find Parent Node.</p>
+                        <div class="flex items-center gap-2">
+                            <input type="number" id="quick-input-2" placeholder="Val..." class="w-20 px-2 py-1 rounded bg-slate-800 border border-slate-700 text-white text-xs font-mono">
+                            <button onclick="checkQuickNode(2, 65)" class="px-2.5 py-1 bg-amber-600 text-white font-bold rounded text-xs">Check</button>
+                        </div>
+                        <p id="quick-res-2" class="text-[10px] font-bold hidden"></p>
+                    </div>
+
+                    <!-- Check 3 -->
+                    <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2">
+                        <p class="font-bold text-emerald-300">Percentage Node</p>
+                        <p class="text-slate-400 text-[11px]">Parent node = 160. 40% choose option A. Find A.</p>
+                        <div class="flex items-center gap-2">
+                            <input type="number" id="quick-input-3" placeholder="Val..." class="w-20 px-2 py-1 rounded bg-slate-800 border border-slate-700 text-white text-xs font-mono">
+                            <button onclick="checkQuickNode(3, 64)" class="px-2.5 py-1 bg-emerald-600 text-white font-bold rounded text-xs">Check</button>
+                        </div>
+                        <p id="quick-res-3" class="text-[10px] font-bold hidden"></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: WORKED EXAMPLES -->
+        <section class="bg-white rounded-2xl border-2 border-teal-200 shadow-lg p-6 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-3 h-full bg-teal-600"></div>
+            <div class="flex items-center justify-between mb-6 flex-wrap gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-teal-50 flex items-center justify-center text-teal-700 text-xl font-black">2</div>
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">Worked Examples</h2>
+                        <p class="text-sm text-slate-500">Study model GCSE solutions for two-way tables, frequency trees, and probability extractions.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-8" id="worked-examples-container">
+                <!-- Dynamically rendered via JS -->
+            </div>
+        </section>
+
+        <!-- SECTION 3: CONCEPT & TRUE/FALSE CHECK -->
+        <section class="bg-white rounded-2xl border-2 border-amber-200 shadow-lg p-6 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-3 h-full bg-amber-500"></div>
+            <div class="flex items-center justify-between mb-6 flex-wrap gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center text-amber-700 text-xl font-black">3</div>
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">Concept &amp; True/False Check</h2>
+                        <p class="text-sm text-slate-500">Verify statements based on a 3-level Cafe Drink Order Frequency Tree.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cafe Tree Visual Reference -->
+            <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 mb-6 flex justify-center overflow-x-auto">
+                <svg viewBox="0 0 650 260" class="w-full max-w-2xl h-auto">
+                    <!-- Connections -->
+                    <line x1="60" y1="130" x2="180" y2="70" stroke="#cbd5e1" stroke-width="2.5" />
+                    <line x1="60" y1="130" x2="180" y2="190" stroke="#cbd5e1" stroke-width="2.5" />
+
+                    <line x1="180" y1="70" x2="340" y2="40" stroke="#cbd5e1" stroke-width="2" />
+                    <line x1="180" y1="70" x2="340" y2="100" stroke="#cbd5e1" stroke-width="2" />
+
+                    <line x1="180" y1="190" x2="340" y2="160" stroke="#cbd5e1" stroke-width="2" />
+                    <line x1="180" y1="190" x2="340" y2="220" stroke="#cbd5e1" stroke-width="2" />
+
+                    <line x1="340" y1="40" x2="520" y2="25" stroke="#cbd5e1" stroke-width="1.5" />
+                    <line x1="340" y1="40" x2="520" y2="55" stroke="#cbd5e1" stroke-width="1.5" />
+
+                    <line x1="340" y1="100" x2="520" y2="85" stroke="#cbd5e1" stroke-width="1.5" />
+                    <line x1="340" y1="100" x2="520" y2="115" stroke="#cbd5e1" stroke-width="1.5" />
+
+                    <line x1="340" y1="160" x2="520" y2="145" stroke="#cbd5e1" stroke-width="1.5" />
+                    <line x1="340" y1="160" x2="520" y2="175" stroke="#cbd5e1" stroke-width="1.5" />
+
+                    <line x1="340" y1="220" x2="520" y2="205" stroke="#cbd5e1" stroke-width="1.5" />
+                    <line x1="340" y1="220" x2="520" y2="235" stroke="#cbd5e1" stroke-width="1.5" />
+
+                    <!-- Labels -->
+                    <text x="120" y="90" fill="#38bdf8" font-size="10" font-weight="bold">Espresso</text>
+                    <text x="120" y="170" fill="#38bdf8" font-size="10" font-weight="bold">Latte</text>
+
+                    <text x="250" y="45" fill="#fbbf24" font-size="9">Oat Milk</text>
+                    <text x="250" y="95" fill="#fbbf24" font-size="9">Dairy</text>
+                    <text x="250" y="165" fill="#fbbf24" font-size="9">Oat Milk</text>
+                    <text x="250" y="215" fill="#fbbf24" font-size="9">Dairy</text>
+
+                    <!-- Level 4 Branch Labels -->
+                    <text x="410" y="28" fill="#34d399" font-size="8" font-weight="bold">With syrup</text>
+                    <text x="410" y="56" fill="#34d399" font-size="8" font-weight="bold">Without syrup</text>
+
+                    <text x="410" y="88" fill="#34d399" font-size="8" font-weight="bold">With syrup</text>
+                    <text x="410" y="116" fill="#34d399" font-size="8" font-weight="bold">Without syrup</text>
+
+                    <text x="410" y="148" fill="#34d399" font-size="8" font-weight="bold">With syrup</text>
+                    <text x="410" y="176" fill="#34d399" font-size="8" font-weight="bold">Without syrup</text>
+
+                    <text x="410" y="208" fill="#34d399" font-size="8" font-weight="bold">With syrup</text>
+                    <text x="410" y="236" fill="#34d399" font-size="8" font-weight="bold">Without syrup</text>
+
+                    <!-- Root Node -->
+                    <circle cx="60" cy="130" r="22" fill="#1e293b" stroke="#6366f1" stroke-width="3" />
+                    <text x="60" y="134" fill="#ffffff" font-size="12" font-weight="bold" text-anchor="middle">60</text>
+
+                    <!-- L2 Nodes -->
+                    <circle cx="180" cy="70" r="18" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5" />
+                    <text x="180" y="74" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">27</text>
+
+                    <circle cx="180" cy="190" r="18" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5" />
+                    <text x="180" y="194" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">33</text>
+
+                    <!-- L3 Nodes -->
+                    <circle cx="340" cy="40" r="15" fill="#1e293b" stroke="#fbbf24" stroke-width="2" />
+                    <text x="340" y="44" fill="#ffffff" font-size="10" font-weight="bold" text-anchor="middle">24</text>
+
+                    <circle cx="340" cy="100" r="15" fill="#1e293b" stroke="#fbbf24" stroke-width="2" />
+                    <text x="340" y="104" fill="#ffffff" font-size="10" font-weight="bold" text-anchor="middle">3</text>
+
+                    <circle cx="340" cy="160" r="15" fill="#1e293b" stroke="#fbbf24" stroke-width="2" />
+                    <text x="340" y="164" fill="#ffffff" font-size="10" font-weight="bold" text-anchor="middle">18</text>
+
+                    <circle cx="340" cy="220" r="15" fill="#1e293b" stroke="#fbbf24" stroke-width="2" />
+                    <text x="340" y="224" fill="#ffffff" font-size="10" font-weight="bold" text-anchor="middle">15</text>
+
+                    <!-- L4 Endpoints (Syrup / No Syrup) -->
+                    <circle cx="520" cy="25" r="12" fill="#1e293b" stroke="#34d399" stroke-width="1.5" /><text x="520" y="28" fill="#ffffff" font-size="9" text-anchor="middle">4</text>
+                    <circle cx="520" cy="55" r="12" fill="#1e293b" stroke="#34d399" stroke-width="1.5" /><text x="520" y="58" fill="#ffffff" font-size="9" text-anchor="middle">20</text>
+
+                    <circle cx="520" cy="85" r="12" fill="#1e293b" stroke="#34d399" stroke-width="1.5" /><text x="520" y="88" fill="#ffffff" font-size="9" text-anchor="middle">1</text>
+                    <circle cx="520" cy="115" r="12" fill="#1e293b" stroke="#34d399" stroke-width="1.5" /><text x="520" y="118" fill="#ffffff" font-size="9" text-anchor="middle">2</text>
+
+                    <circle cx="520" cy="145" r="12" fill="#1e293b" stroke="#34d399" stroke-width="1.5" /><text x="520" y="148" fill="#ffffff" font-size="9" text-anchor="middle">10</text>
+                    <circle cx="520" cy="175" r="12" fill="#1e293b" stroke="#34d399" stroke-width="1.5" /><text x="520" y="178" fill="#ffffff" font-size="9" text-anchor="middle">8</text>
+
+                    <circle cx="520" cy="205" r="12" fill="#1e293b" stroke="#34d399" stroke-width="1.5" /><text x="520" y="208" fill="#ffffff" font-size="9" text-anchor="middle">11</text>
+                    <circle cx="520" cy="235" r="12" fill="#1e293b" stroke="#34d399" stroke-width="1.5" /><text x="520" y="238" fill="#ffffff" font-size="9" text-anchor="middle">4</text>
+                </svg>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="tf-tasks-container">
+                <!-- Dynamically rendered via JS -->
+            </div>
+        </section>
+
+        <!-- SECTION 4: PROGRESS CHECK: PRACTICE QUESTIONS -->
+        <section class="bg-white rounded-2xl border-2 border-indigo-200 shadow-lg p-6 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-3 h-full bg-indigo-600"></div>
+            <div class="flex items-center justify-between mb-6 flex-wrap gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-700 text-xl font-black">4</div>
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">Progress Check: Practice Questions</h2>
+                        <p class="text-sm text-slate-500">Solve these multi-step GCSE questions combining ratios, conditional probabilities, reverse trees, and cross-classifications.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- INPUT GUIDE BANNER -->
+            <div class="bg-slate-900 text-slate-200 rounded-xl p-4 border border-slate-700 shadow-sm text-xs space-y-2 mb-6">
+                <div class="flex items-center gap-2 text-amber-400 font-bold text-sm border-b border-slate-800 pb-2">
+                    <i class="fa-solid fa-keyboard"></i>
+                    <span>How to Enter Numerical Answers</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[11px] pt-1">
+                    <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
+                        <strong class="text-indigo-400 block mb-0.5"><i class="fa-solid fa-calculator mr-1"></i> Whole Numbers &amp; Decimals</strong>
+                        <span class="text-slate-300">Enter numbers directly, e.g. <code class="text-amber-300 font-mono">25</code> or <code class="text-amber-300 font-mono">40%</code></span>
+                    </div>
+                    <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
+                        <strong class="text-emerald-400 block mb-0.5"><i class="fa-solid fa-divide mr-1"></i> Exact Fractions &amp; Percentages</strong>
+                        <span class="text-slate-300">Enter fractions like <code class="text-amber-300 font-mono">3/5</code> or <code class="text-amber-300 font-mono">11/20</code></span>
+                    </div>
+                    <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
+                        <strong class="text-purple-400 block mb-0.5"><i class="fa-solid fa-reply mr-1"></i> Quick Submit</strong>
+                        <span class="text-slate-300">Press <code class="text-amber-300 font-mono">Enter</code> in any input field to immediately check your answer!</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-8" id="calculated-questions-container">
+                <!-- Dynamically rendered via JS -->
+            </div>
+        </section>
+
+        <!-- SECTION 5: GCSE MATRIX -->
+        <section class="bg-white rounded-2xl border-2 border-purple-200 shadow-lg p-6 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-3 h-full bg-purple-600"></div>
+            <div class="flex items-center justify-between mb-6 flex-wrap gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center text-purple-700 text-xl font-black">5</div>
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">GCSE Matrix</h2>
+                        <p class="text-sm text-slate-500">Tackle multi-step exam problems combining overlapping transit sets, 3-branch trees, and percentage proofs.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-8" id="extension-container">
+                <!-- Dynamically rendered via JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- JAVASCRIPT ENGINE & INTERACTIVE CONTROLLERS -->
+    <script>
+        let scoreCount = 0;
+        const completedTasks = new Set();
+        const totalScore = 5;
+
+        // SAFE MATHEMATICAL INPUT PARSER & EVALUATOR
+        function parseMathInput(inputStr) {
+            if (!inputStr || typeof inputStr !== 'string') return NaN;
+            let s = inputStr.trim().toLowerCase();
+            if (!s) return NaN;
+
+            // Handle percentage strings e.g. "45%" or "45.5%"
+            if (s.endsWith('%')) {
+                const val = parseFloat(s.slice(0, -1));
+                return isNaN(val) ? NaN : val / 100;
+            }
+
+            // Normalize symbols & exponent notations
+            s = s.replace(/,/g, ''); // remove comma thousand separators
+
+            // Handle fractions like "7/25" or arithmetic expressions
+            if (/[^0-9\.\+\-\*\/\(\)\s]/.test(s)) {
+                return NaN;
+            }
+
+            try {
+                const val = Function('"use strict"; return (' + s + ')')();
+                return typeof val === 'number' && !isNaN(val) ? val : NaN;
+            } catch (e) {
+                return NaN;
+            }
+        }
+
+        // NOTIFICATION TOAST FEEDBACK
+        function showToast(title, message, type = "info") {
+            const toast = document.getElementById('notification-toast');
+            const toastTitle = document.getElementById('toast-title');
+            const toastMsg = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+
+            if (!toast || !toastTitle || !toastMsg) return;
+
+            toastTitle.innerText = title;
+            toastMsg.innerText = message;
+
+            if (type === 'success') {
+                toast.className = toast.className.replace(/border-[a-z0-9-]+/, 'border-emerald-500');
+                if (toastIcon) toastIcon.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-300"></i>';
+            } else if (type === 'error') {
+                toast.className = toast.className.replace(/border-[a-z0-9-]+/, 'border-rose-500');
+                if (toastIcon) toastIcon.innerHTML = '<i class="fa-solid fa-circle-xmark text-rose-300"></i>';
+            } else {
+                toast.className = toast.className.replace(/border-[a-z0-9-]+/, 'border-indigo-500');
+                if (toastIcon) toastIcon.innerHTML = '<i class="fa-solid fa-circle-info text-indigo-300"></i>';
+            }
+
+            toast.classList.remove('translate-x-full', 'opacity-0', 'pointer-events-none');
+
+            setTimeout(() => {
+                toast.classList.add('translate-x-full', 'opacity-0', 'pointer-events-none');
+            }, 3500);
+        }
+
+        // SCORE TRACKER
+        function incrementScore(key) {
+            if (completedTasks.has(key)) return;
+            completedTasks.add(key);
+            scoreCount++;
+
+            const scoreEl = document.getElementById('progress-score');
+            const fillEl = document.getElementById('progress-bar-fill');
+            const starsEl = document.getElementById('stars-count');
+
+            if (scoreEl) scoreEl.innerText = scoreCount + " / " + totalScore + " Completed";
+            if (fillEl) fillEl.style.width = ((scoreCount / totalScore) * 100) + "%";
+            if (starsEl) starsEl.innerText = scoreCount * 10;
+        }
+
+        // SIMULATOR STATE & ENGINE
+        let activeSimMode = 'table'; // 'table' or 'tree'
+        
+        // Two-Way Table State (Streaming TV Survey)
+        let simTableData = {
+            title: "Streaming Genre Survey (Year 10)",
+            rows: ["Boys", "Girls"],
+            cols: ["Sci-Fi", "Comedy", "Drama"],
+            matrix: [
+                [18, 15, 12], // Boys
+                [14, 35, 26]  // Girls
+            ]
+        };
+
+        // Frequency Tree State
+        let simTreeData = {
+            total: 120,
+            branches: [
+                {
+                    name: "Boys (45)",
+                    val: 45,
+                    sub: [
+                        { name: "Sci-Fi", val: 18 },
+                        { name: "Comedy", val: 15 },
+                        { name: "Drama", val: 12 }
+                    ]
+                },
+                {
+                    name: "Girls (75)",
+                    val: 75,
+                    sub: [
+                        { name: "Sci-Fi", val: 14 },
+                        { name: "Comedy", val: 35 },
+                        { name: "Drama", val: 26 }
+                    ]
+                }
+            ]
+        };
+
+        function switchSimMode(mode) {
+            activeSimMode = mode;
+            ['table', 'tree'].forEach(m => {
+                const btn = document.getElementById('sim-tab-' + m);
+                if (btn) {
+                    if (m === mode) {
+                        btn.className = "px-3 py-1.5 bg-indigo-600 text-white font-bold rounded-lg text-xs shadow transition-all";
+                    } else {
+                        btn.className = "px-3 py-1.5 bg-slate-200 text-slate-700 hover:bg-slate-300 font-bold rounded-lg text-xs transition-all";
+                    }
+                }
+            });
+
+            renderSimWorkspace();
+        }
+
+        function loadSimPreset(presetKey) {
+            if (presetKey === 'preset1') {
+                simTableData = {
+                    title: "Streaming Genre Survey (Year 10)",
+                    rows: ["Boys", "Girls"],
+                    cols: ["Sci-Fi", "Comedy", "Drama"],
+                    matrix: [
+                        [18, 15, 12],
+                        [14, 35, 26]
+                    ]
+                };
+                showToast("Preset Loaded", "Loaded Year 10 Streaming Genre survey (N=120).", "info");
+            } else if (presetKey === 'preset2') {
+                simTableData = {
+                    title: "Hot Chocolate & Marshmallows Survey",
+                    rows: ["Adults", "Children"],
+                    cols: ["Marshmallows", "No Marshmallows"],
+                    matrix: [
+                        [35, 20],
+                        [45, 15]
+                    ]
+                };
+                showToast("Preset Loaded", "Loaded Hot Chocolate & Marshmallows survey (N=115).", "info");
+            }
+
+            renderSimWorkspace();
+        }
+
+        function resetSimData() {
+            loadSimPreset('preset1');
+        }
+
+        function updateSimMatrixCell(rowIdx, colIdx, newVal) {
+            const val = parseInt(newVal);
+            if (isNaN(val) || val < 0) return;
+            simTableData.matrix[rowIdx][colIdx] = val;
+            renderSimWorkspace();
+        }
+
+        function renderSimWorkspace() {
+            const container = document.getElementById('sim-visual-content');
+            const metricsContainer = document.getElementById('metric-readouts-container');
+            if (!container) return;
+
+            // Compute totals
+            const rowSums = simTableData.matrix.map(row => row.reduce((a, b) => a + b, 0));
+            const colSums = simTableData.cols.map((_, colIdx) => simTableData.matrix.reduce((sum, row) => sum + row[colIdx], 0));
+            const grandTotal = rowSums.reduce((a, b) => a + b, 0);
+
+            document.getElementById('readout-total').innerText = grandTotal;
+            document.getElementById('readout-catA').innerText = `${simTableData.rows[0]}: ${rowSums[0] || 0}`;
+            document.getElementById('readout-catB').innerText = `${simTableData.rows[1] || 'Cat B'}: ${rowSums[1] || 0}`;
+
+            if (activeSimMode === 'table') {
+                container.innerHTML = `
+                    <div class="w-full space-y-3">
+                        <h4 class="text-xs font-bold text-amber-300 text-center uppercase tracking-wider">${simTableData.title}</h4>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-xs font-mono text-center text-slate-200 border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-900 border-b border-slate-800 text-amber-400">
+                                        <th class="p-2 text-left">Category</th>
+                                        ${simTableData.cols.map(c => `<th class="p-2">${c}</th>`).join('')}
+                                        <th class="p-2 text-indigo-400">TOTAL</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${simTableData.rows.map((r, rIdx) => `
+                                        <tr class="border-b border-slate-900">
+                                            <td class="p-2 text-left font-bold text-slate-300">${r}</td>
+                                            ${simTableData.matrix[rIdx].map((val, cIdx) => `
+                                                <td class="p-1.5">
+                                                    <input type="number" min="0" value="${val}" onchange="updateSimMatrixCell(${rIdx}, ${cIdx}, this.value)" class="w-16 px-2 py-1 bg-slate-900 border border-slate-700 rounded text-center text-white font-bold focus:outline-none focus:ring-1 focus:ring-indigo-400">
+                                                </td>
+                                            `).join('')}
+                                            <td class="p-2 font-bold text-indigo-300">${rowSums[rIdx]}</td>
+                                        </tr>
+                                    `).join('')}
+                                    <tr class="bg-indigo-950/80 font-bold text-amber-300">
+                                        <td class="p-2 text-left">TOTAL</td>
+                                        ${colSums.map(s => `<td class="p-2 text-amber-300">${s}</td>`).join('')}
+                                        <td class="p-2 text-emerald-400 text-sm">${grandTotal}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            } else {
+                // Render Interactive Frequency Tree via SVG
+                container.innerHTML = `
+                    <div class="w-full flex flex-col items-center">
+                        <svg viewBox="0 0 580 240" class="w-full max-w-xl h-auto">
+                            <!-- Root Node -->
+                            <line x1="50" y1="120" x2="180" y2="60" stroke="#cbd5e1" stroke-width="2.5"/>
+                            <line x1="50" y1="120" x2="180" y2="180" stroke="#cbd5e1" stroke-width="2.5"/>
+
+                            <!-- Root Circle -->
+                            <circle cx="50" cy="120" r="22" fill="#1e293b" stroke="#6366f1" stroke-width="3"/>
+                            <text x="50" y="124" fill="#ffffff" font-size="12" font-weight="bold" text-anchor="middle">${grandTotal}</text>
+
+                            <!-- Branch 1 (Row 0) -->
+                            <circle cx="180" cy="60" r="18" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+                            <text x="180" y="64" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">${rowSums[0]}</text>
+                            <text x="180" y="32" fill="#38bdf8" font-size="10" font-weight="bold" text-anchor="middle">${simTableData.rows[0]}</text>
+
+                            <!-- Branch 2 (Row 1) -->
+                            <circle cx="180" cy="180" r="18" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+                            <text x="180" y="184" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">${rowSums[1] || 0}</text>
+                            <text x="180" y="212" fill="#38bdf8" font-size="10" font-weight="bold" text-anchor="middle">${simTableData.rows[1] || ''}</text>
+
+                            <!-- Sub branches Row 0 -->
+                            ${simTableData.cols.map((colName, cIdx) => {
+                                const yPos = 30 + cIdx * 30;
+                                const val = simTableData.matrix[0][cIdx];
+                                return `
+                                    <line x1="180" y1="60" x2="380" y2="${yPos}" stroke="#cbd5e1" stroke-width="1.5"/>
+                                    <circle cx="380" cy="${yPos}" r="14" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/>
+                                    <text x="380" y="${yPos + 4}" fill="#ffffff" font-size="10" font-weight="bold" text-anchor="middle">${val}</text>
+                                    <text x="405" y="${yPos + 4}" fill="#e2e8f0" font-size="9" text-anchor="start">${colName}</text>
+                                `;
+                            }).join('')}
+
+                            <!-- Sub branches Row 1 -->
+                            ${simTableData.cols.map((colName, cIdx) => {
+                                const yPos = 150 + cIdx * 30;
+                                const val = simTableData.matrix[1] ? simTableData.matrix[1][cIdx] : 0;
+                                return `
+                                    <line x1="180" y1="180" x2="380" y2="${yPos}" stroke="#cbd5e1" stroke-width="1.5"/>
+                                    <circle cx="380" cy="${yPos}" r="14" fill="#1e293b" stroke="#34d399" stroke-width="2"/>
+                                    <text x="380" y="${yPos + 4}" fill="#ffffff" font-size="10" font-weight="bold" text-anchor="middle">${val}</text>
+                                    <text x="405" y="${yPos + 4}" fill="#e2e8f0" font-size="9" text-anchor="start">${colName}</text>
+                                `;
+                            }).join('')}
+                        </svg>
+                    </div>
+                `;
+            }
+
+            // Update probability metrics panel
+            if (metricsContainer && grandTotal > 0) {
+                const pRow0 = (rowSums[0] / grandTotal).toFixed(3);
+                const pCol0 = (colSums[0] / grandTotal).toFixed(3);
+                const pCond = rowSums[0] > 0 ? (simTableData.matrix[0][0] / rowSums[0]).toFixed(3) : 0;
+
+                metricsContainer.innerHTML = `
+                    <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center">
+                        <div>
+                            <span class="text-[10px] uppercase font-bold text-indigo-400 block">P(${simTableData.rows[0]})</span>
+                            <span class="text-xs text-slate-400">${rowSums[0]} / ${grandTotal}</span>
+                        </div>
+                        <span class="text-sm font-black font-mono text-indigo-300">${pRow0} (${Math.round(pRow0 * 100)}%)</span>
+                    </div>
+
+                    <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center">
+                        <div>
+                            <span class="text-[10px] uppercase font-bold text-amber-400 block">P(${simTableData.cols[0]})</span>
+                            <span class="text-xs text-slate-400">${colSums[0]} / ${grandTotal}</span>
+                        </div>
+                        <span class="text-sm font-black font-mono text-amber-300">${pCol0} (${Math.round(pCol0 * 100)}%)</span>
+                    </div>
+
+                    <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center">
+                        <div>
+                            <span class="text-[10px] uppercase font-bold text-emerald-400 block">P(${simTableData.cols[0]} | ${simTableData.rows[0]})</span>
+                            <span class="text-xs text-slate-400">${simTableData.matrix[0][0]} / ${rowSums[0]}</span>
+                        </div>
+                        <span class="text-sm font-black font-mono text-emerald-300">${pCond}</span>
+                    </div>
+                `;
+            }
+        }
+
+        function checkQuickNode(id, correctVal) {
+            const input = document.getElementById('quick-input-' + id);
+            const res = document.getElementById('quick-res-' + id);
+            if (!input || !res) return;
+
+            const val = parseInt(input.value);
+            res.classList.remove('hidden');
+
+            if (val === correctVal) {
+                res.className = "text-[10px] font-bold text-emerald-400";
+                res.innerText = "✓ Correct!";
+                showToast("Node Correct!", `Value ${correctVal} satisfies branch balance.`, "success");
+            } else {
+                res.className = "text-[10px] font-bold text-rose-400";
+                res.innerText = `✗ Incorrect. Correct value is ${correctVal}`;
+                showToast("Incorrect Node", `The correct missing value is ${correctVal}.`, "error");
+            }
+        }
+
+        // DYNAMIC WORKED EXAMPLES BUILDER
+        function renderWorkedExamples() {
+            const container = document.getElementById('worked-examples-container');
+            if (!container) return;
+
+            container.innerHTML = `
+                <!-- Example 1: Completing a Two-Way Table -->
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-4 hover:border-teal-400 transition-all">
+                    <div class="flex justify-between items-start flex-wrap gap-2">
+                        <div>
+                            <span class="px-2.5 py-1 bg-teal-100 text-teal-800 text-[11px] font-bold rounded-lg uppercase tracking-wider">Example 1: Two-Way Table Completion</span>
+                            <h3 class="text-base font-bold text-slate-900 mt-1">Completing Subject Electives Survey for 106 College Students</h3>
+                        </div>
+                        <span class="text-xs font-mono font-bold bg-slate-200 text-slate-700 px-2.5 py-1 rounded-md">3 Marks</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+                        <div class="md:col-span-7 bg-slate-950 rounded-xl p-3 border border-slate-800 overflow-x-auto">
+                            <table class="w-full text-xs font-mono text-slate-200 text-center border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-900 border-b border-slate-800 text-amber-400">
+                                        <th class="p-2 text-left">Gender</th>
+                                        <th class="p-2">English</th>
+                                        <th class="p-2">Maths</th>
+                                        <th class="p-2">Science</th>
+                                        <th class="p-2 text-indigo-400">TOTAL</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="border-b border-slate-900"><td class="p-1.5 text-left font-bold text-slate-300">Girls</td><td class="p-1.5 text-emerald-400 font-bold">20</td><td class="p-1.5 text-emerald-400 font-bold">17</td><td class="p-1.5 text-indigo-300">13</td><td class="p-1.5 font-bold">50</td></tr>
+                                    <tr class="border-b border-slate-900"><td class="p-1.5 text-left font-bold text-slate-300">Boys</td><td class="p-1.5 text-emerald-400 font-bold">18</td><td class="p-1.5 text-indigo-300">23</td><td class="p-1.5 text-emerald-400 font-bold">15</td><td class="p-1.5 text-emerald-400 font-bold">56</td></tr>
+                                    <tr class="bg-indigo-950/80 font-bold text-amber-300"><td class="p-2 text-left">TOTAL</td><td class="p-2 text-emerald-400">38</td><td class="p-2">40</td><td class="p-2 text-emerald-400">28</td><td class="p-2 text-emerald-400">106</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="md:col-span-5 space-y-2 text-xs text-slate-700">
+                            <p class="font-bold text-slate-900">Step-by-Step Mark Scheme Solution:</p>
+                            <ul class="list-disc list-inside space-y-1 text-slate-600">
+                                <li><strong>Girls Maths:</strong> \(50 - (20 + 13) =\) <strong>17</strong></li>
+                                <li><strong>Total English:</strong> \(106 - (40 + 28) =\) <strong>38</strong></li>
+                                <li><strong>Boys English:</strong> \(38 - 20 =\) <strong>18</strong></li>
+                                <li><strong>Boys Total &amp; Science:</strong> Boys Total \(= 106 - 50 =\) <strong>56</strong>; Science \(= 28 - 13 =\) <strong>15</strong>.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Example 2: Extracting Values from a Frequency Tree -->
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-4 hover:border-teal-400 transition-all">
+                    <div class="flex justify-between items-start flex-wrap gap-2">
+                        <div>
+                            <span class="px-2.5 py-1 bg-amber-100 text-amber-800 text-[11px] font-bold rounded-lg uppercase tracking-wider">Example 2: Frequency Tree Extractions</span>
+                            <h3 class="text-base font-bold text-slate-900 mt-1">Extracting Handedness &amp; Glasses Preferences</h3>
+                        </div>
+                        <span class="text-xs font-mono font-bold bg-slate-200 text-slate-700 px-2.5 py-1 rounded-md">3 Marks</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+                        <div class="md:col-span-6 bg-slate-950 rounded-xl p-3 border border-slate-800 flex justify-center">
+                            <svg viewBox="0 0 380 180" class="w-full max-w-sm h-auto">
+                                <line x1="40" y1="90" x2="140" y2="45" stroke="#cbd5e1" stroke-width="2"/>
+                                <line x1="40" y1="90" x2="140" y2="135" stroke="#cbd5e1" stroke-width="2"/>
+
+                                <line x1="140" y1="45" x2="260" y2="25" stroke="#cbd5e1" stroke-width="1.5"/>
+                                <line x1="140" y1="45" x2="260" y2="65" stroke="#cbd5e1" stroke-width="1.5"/>
+
+                                <line x1="140" y1="135" x2="260" y2="115" stroke="#cbd5e1" stroke-width="1.5"/>
+                                <line x1="140" y1="135" x2="260" y2="155" stroke="#cbd5e1" stroke-width="1.5"/>
+
+                                <circle cx="40" cy="90" r="18" fill="#1e293b" stroke="#6366f1" stroke-width="2.5"/>
+                                <text x="40" y="94" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">30</text>
+
+                                <circle cx="140" cy="45" r="15" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+                                <text x="140" y="49" fill="#ffffff" font-size="10" font-weight="bold" text-anchor="middle">22</text>
+                                <text x="140" y="22" fill="#38bdf8" font-size="9" text-anchor="middle">No Glasses</text>
+
+                                <circle cx="140" cy="135" r="15" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+                                <text x="140" y="139" fill="#ffffff" font-size="10" font-weight="bold" text-anchor="middle">8</text>
+                                <text x="140" y="162" fill="#38bdf8" font-size="9" text-anchor="middle">Glasses</text>
+
+                                <circle cx="260" cy="25" r="12" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5"/><text x="260" y="28" fill="#ffffff" font-size="9" text-anchor="middle">18</text><text x="280" y="28" fill="#e2e8f0" font-size="8">Right</text>
+                                <circle cx="260" cy="65" r="12" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5"/><text x="260" y="68" fill="#ffffff" font-size="9" text-anchor="middle">4</text><text x="280" y="68" fill="#e2e8f0" font-size="8">Left</text>
+
+                                <circle cx="260" cy="115" r="12" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5"/><text x="260" y="118" fill="#ffffff" font-size="9" text-anchor="middle">7</text><text x="280" y="118" fill="#e2e8f0" font-size="8">Right</text>
+                                <circle cx="260" cy="155" r="12" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5"/><text x="260" y="158" fill="#ffffff" font-size="9" text-anchor="middle">1</text><text x="280" y="158" fill="#e2e8f0" font-size="8">Left</text>
+                            </svg>
+                        </div>
+                        <div class="md:col-span-6 space-y-2 text-xs text-slate-700">
+                            <p class="font-bold text-slate-900">Questions &amp; Key Extractions:</p>
+                            <ul class="list-disc list-inside space-y-1 text-slate-600">
+                                <li><strong>How many wear glasses?</strong> Frequency node = <strong>8</strong></li>
+                                <li><strong>No glasses and Right-handed?</strong> Endpoint node = <strong>18</strong></li>
+                                <li><strong>Total Left-handed?</strong> Sum of left-handed endpoints: \(4 + 1 =\) <strong>5</strong></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Example 3: Constructing a Frequency Tree from Worded Data -->
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-4 hover:border-teal-400 transition-all">
+                    <div class="flex justify-between items-start flex-wrap gap-2">
+                        <div>
+                            <span class="px-2.5 py-1 bg-purple-100 text-purple-800 text-[11px] font-bold rounded-lg uppercase tracking-wider">Example 3: Constructing Trees</span>
+                            <h3 class="text-base font-bold text-slate-900 mt-1">Driving Test Results for 117 Candidates</h3>
+                        </div>
+                        <span class="text-xs font-mono font-bold bg-slate-200 text-slate-700 px-2.5 py-1 rounded-md">4 Marks</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+                        <div class="md:col-span-6 bg-slate-950 rounded-xl p-3 border border-slate-800 flex justify-center">
+                            <svg viewBox="0 0 380 180" class="w-full max-w-sm h-auto">
+                                <line x1="40" y1="90" x2="140" y2="45" stroke="#cbd5e1" stroke-width="2"/>
+                                <line x1="40" y1="90" x2="140" y2="135" stroke="#cbd5e1" stroke-width="2"/>
+
+                                <line x1="140" y1="45" x2="260" y2="25" stroke="#cbd5e1" stroke-width="1.5"/>
+                                <line x1="140" y1="45" x2="260" y2="65" stroke="#cbd5e1" stroke-width="1.5"/>
+
+                                <line x1="140" y1="135" x2="260" y2="115" stroke="#cbd5e1" stroke-width="1.5"/>
+                                <line x1="140" y1="135" x2="260" y2="155" stroke="#cbd5e1" stroke-width="1.5"/>
+
+                                <circle cx="40" cy="90" r="18" fill="#1e293b" stroke="#6366f1" stroke-width="2.5"/>
+                                <text x="40" y="94" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">117</text>
+
+                                <circle cx="140" cy="45" r="15" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+                                <text x="140" y="49" fill="#ffffff" font-size="10" font-weight="bold" text-anchor="middle">60</text>
+                                <text x="140" y="22" fill="#38bdf8" font-size="9" text-anchor="middle">Pass Theory</text>
+
+                                <circle cx="140" cy="135" r="15" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+                                <text x="140" y="139" fill="#ffffff" font-size="10" font-weight="bold" text-anchor="middle">57</text>
+                                <text x="140" y="162" fill="#38bdf8" font-size="9" text-anchor="middle">Fail Theory</text>
+
+                                <circle cx="260" cy="25" r="12" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5"/><text x="260" y="28" fill="#ffffff" font-size="9" text-anchor="middle">31</text><text x="280" y="28" fill="#e2e8f0" font-size="8">Pass Prac</text>
+                                <circle cx="260" cy="65" r="12" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5"/><text x="260" y="68" fill="#ffffff" font-size="9" text-anchor="middle">29</text><text x="280" y="68" fill="#e2e8f0" font-size="8">Fail Prac</text>
+
+                                <circle cx="260" cy="115" r="12" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5"/><text x="260" y="118" fill="#ffffff" font-size="9" text-anchor="middle">25</text><text x="280" y="118" fill="#e2e8f0" font-size="8">Pass Prac</text>
+                                <circle cx="260" cy="155" r="12" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5"/><text x="260" y="158" fill="#ffffff" font-size="9" text-anchor="middle">32</text><text x="280" y="158" fill="#e2e8f0" font-size="8">Fail Prac</text>
+                            </svg>
+                        </div>
+                        <div class="md:col-span-6 space-y-2 text-xs text-slate-700">
+                            <p class="font-bold text-slate-900">Step-by-Step Construction Method:</p>
+                            <ol class="list-decimal list-inside space-y-1 text-slate-600">
+                                <li>Fail Theory node \(= 117 - 60 =\) <strong>57</strong>.</li>
+                                <li>Given 25 who failed theory passed practical. So Fail Theory &amp; Fail Practical \(= 57 - 25 =\) <strong>32</strong>.</li>
+                                <li>Given total passing practical \(= 56\). So Pass Theory &amp; Pass Practical \(= 56 - 25 =\) <strong>31</strong>.</li>
+                                <li>Pass Theory &amp; Fail Practical \(= 60 - 31 =\) <strong>29</strong>.</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            try {
+                if (window.MathJax && MathJax.typesetPromise) {
+                    MathJax.typesetPromise();
+                }
+            } catch(e) {}
+        }
+
+        // DYNAMIC CONCEPT / TRUE-FALSE TASKS BUILDER
+        function renderTFTasks() {
+            const container = document.getElementById('tf-tasks-container');
+            if (!container) return;
+
+            const tasks = [
+                {
+                    id: 'tf_1',
+                    statement: "A total of 20 people ordered Espresso with Dairy Milk.",
+                    correct: false,
+                    reason: "From the diagram, Espresso & Dairy Milk = 3 people."
+                },
+                {
+                    id: 'tf_2',
+                    statement: "A total of 33 people ordered Lattes.",
+                    correct: true,
+                    reason: "Correct! The Latte branch node frequency = 33."
+                },
+                {
+                    id: 'tf_3',
+                    statement: "Exactly 11 out of 33 Latte drinkers chose Dairy Milk with Syrup.",
+                    correct: true,
+                    reason: "Correct! The endpoint node for Latte -> Dairy -> Syrup is 11."
+                },
+                {
+                    id: 'tf_4',
+                    statement: "More people chose Oat Milk than Dairy Milk.",
+                    correct: true,
+                    reason: "Oat Milk total = 24 + 18 = 42, whereas Dairy Milk total = 3 + 15 = 18."
+                }
+            ];
+
+            container.innerHTML = tasks.map((t, idx) => `
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3 hover:border-amber-400 transition-all">
+                    <p class="text-xs font-bold text-slate-900">${idx + 1}. ${t.statement}</p>
+                    <div class="flex items-center gap-2">
+                        <button onclick="checkTFTask('${t.id}', true, ${t.correct}, '${t.reason}')" id="${t.id}_btn_true" class="px-4 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs rounded-lg transition-all">True</button>
+                        <button onclick="checkTFTask('${t.id}', false, ${t.correct}, '${t.reason}')" id="${t.id}_btn_false" class="px-4 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs rounded-lg transition-all">False</button>
+                    </div>
+                    <p id="${t.id}_feedback" class="text-[11px] hidden font-semibold"></p>
+                </div>
+            `).join('');
+        }
+
+        function checkTFTask(taskId, userChoice, isCorrect, reason) {
+            const fb = document.getElementById(taskId + '_feedback');
+            const btnT = document.getElementById(taskId + '_btn_true');
+            const btnF = document.getElementById(taskId + '_btn_false');
+
+            if (!fb || !btnT || !btnF) return;
+
+            fb.classList.remove('hidden');
+
+            if (userChoice === isCorrect) {
+                fb.className = "text-[11px] font-bold text-emerald-700 bg-emerald-50 p-2 rounded-lg border border-emerald-200 mt-2";
+                fb.innerHTML = `<i class="fa-solid fa-circle-check mr-1 text-emerald-600"></i> Correct! ${reason}`;
+                showToast("Correct Statement!", reason, "success");
+                incrementScore(taskId);
+            } else {
+                fb.className = "text-[11px] font-bold text-rose-700 bg-rose-50 p-2 rounded-lg border border-rose-200 mt-2";
+                fb.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1 text-rose-600"></i> Incorrect. ${reason}`;
+                showToast("Incorrect Choice", reason, "error");
+            }
+        }
+
+        // DYNAMIC CALCULATED QUESTIONS BUILDER
+        function renderCalculatedQuestions() {
+            const container = document.getElementById('calculated-questions-container');
+            if (!container) return;
+
+            const questions = [
+                {
+                    id: 'calc_q1',
+                    num: 'Question 1: Multi-Step Ratio & Two-Way Table',
+                    title: 'Gym Membership & Class Preferences',
+                    desc: '180 gym members were surveyed about attending Yoga, Pilates, or HIIT. The ratio of Men to Women surveyed is 4 : 5. 35% of the men attend HIIT, and equal numbers of men attend Yoga and Pilates. Among the women, the ratio of those attending Yoga to Pilates to HIIT is 5 : 3 : 2. What fraction of ALL members attending HIIT are men?',
+                    targetVal: 0.5833, // 28 / 48 = 7/12
+                    marks: 4
+                },
+                {
+                    id: 'calc_q2',
+                    num: 'Question 2: Percentages & Reverse Frequency Tree',
+                    title: 'Airport Security & Flight Clearance',
+                    desc: '240 passengers go through airport security. 5/8 of passengers are on domestic flights and the rest are on international flights. 12% of domestic passengers are selected for extra screening. Overall, 15% of ALL 240 passengers are selected for extra screening. What percentage of international passengers were selected for extra screening?',
+                    targetVal: 0.20, // 18 / 90 = 20%
+                    marks: 4
+                },
+                {
+                    id: 'calc_q3',
+                    num: 'Question 3: Conditional Probability from Frequency Tree',
+                    title: 'Medical Diagnostic Screening Trial',
+                    desc: '200 patients participate in a trial for a diagnostic test. 30% of patients actually have the condition. For patients with the condition, the test correctly gives a positive result 95% of the time. For patients without the condition, the test incorrectly gives a positive result 5% of the time. If a patient tests positive, what is the probability they actually have the condition?',
+                    targetVal: 0.8906, // 57 / 64 = 0.890625
+                    marks: 4
+                },
+                {
+                    id: 'calc_q4',
+                    num: 'Question 4: Three-Branch Frequency Tree & Ratios',
+                    title: 'School Elective Languages & Tiers',
+                    desc: '150 Year 9 pupils choose a language: French, Spanish, or German. 2/5 choose French. Of the remaining pupils, the ratio choosing Spanish to German is 2 : 1. In French, 25% study Higher tier. In Spanish, 1/3 study Higher tier. In German, 50% study Higher tier. What percentage of ALL Year 9 pupils study Higher tier?',
+                    targetVal: 0.3333, // 50 / 150 = 33.3%
+                    marks: 4
+                },
+                {
+                    id: 'calc_q5',
+                    num: 'Question 5: Double-Constraint Two-Way Table',
+                    title: 'University Science Degree Distribution',
+                    desc: '250 university graduates studied Biology, Chemistry, or Physics. 44% are female. 60 males studied Physics, which is double the number of females who studied Physics. 40 males studied Chemistry. If 90 students in total studied Biology, how many females studied Biology?',
+                    targetVal: 50,
+                    marks: 4
+                },
+                {
+                    id: 'calc_q6',
+                    num: 'Question 6: Tree with Unknowns & Algebraic Proportions',
+                    title: 'Train Commuter Class Selection',
+                    desc: '300 commuters at a station travel either Express or Local. 60% take Express trains. Express passengers choose First Class or Standard Class in the ratio 1 : 5. Some local passengers also choose First Class. If 75% of ALL First Class passengers across both train types are on Express trains, how many local passengers chose First Class?',
+                    targetVal: 10,
+                    marks: 4
+                }
+            ];
+
+            container.innerHTML = questions.map(q => `
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-4 hover:border-indigo-400 transition-all">
+                    <div class="flex justify-between items-start flex-wrap gap-2">
+                        <div>
+                            <span class="px-2.5 py-1 bg-indigo-100 text-indigo-800 text-[11px] font-bold rounded-lg uppercase tracking-wider">${q.num}</span>
+                            <h3 class="text-base font-bold text-slate-900 mt-1">${q.title}</h3>
+                        </div>
+                        <span class="text-xs font-mono font-bold bg-slate-200 text-slate-700 px-2.5 py-1 rounded-md">${q.marks} Marks</span>
+                    </div>
+
+                    <p class="text-xs text-slate-700 leading-relaxed">${q.desc}</p>
+
+                    <div class="flex items-center gap-3 flex-wrap">
+                        <input type="text" id="input_${q.id}" onkeydown="if(event.key==='Enter') checkCalculatedQuestion('${q.id}', ${q.targetVal})" placeholder="Enter answer..." class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-mono font-bold w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <button onclick="checkCalculatedQuestion('${q.id}', ${q.targetVal})" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl shadow transition-all">
+                            Submit Answer
+                        </button>
+                    </div>
+                    <div id="feedback_${q.id}" class="hidden"></div>
+                </div>
+            `).join('');
+
+            try {
+                if (window.MathJax && MathJax.typesetPromise) {
+                    MathJax.typesetPromise();
+                }
+            } catch(e) {}
+        }
+
+        // DYNAMIC EXTENSION MATRIX BUILDER
+        function renderExtensionTasks() {
+            const container = document.getElementById('extension-container');
+            if (!container) return;
+
+            const matrixQuestions = [
+                {
+                    id: 'ext_1',
+                    num: 'Challenge 1: Cinema Screening Percentage Tree',
+                    title: 'Popcorn & Seating Choice',
+                    desc: '120 people attend a cinema screening. 3/4 of attendees are adults. 40% of the children choose popcorn. There are equal numbers of people choosing popcorn and nachos in total. Calculate how many adults chose popcorn.',
+                    targetVal: 48,
+                    marks: 4
+                },
+                {
+                    id: 'ext_2',
+                    num: 'Challenge 2: Tech Company Transit Overlap',
+                    title: 'Scooter & Car Employees',
+                    desc: '300 employees work at a tech hub: 180 drive a car, 140 ride a scooter, and 80 who ride a scooter do NOT drive a car. What percentage of the 180 car drivers also ride a scooter?',
+                    targetVal: 0.333, // 60/180 = 33.3%
+                    marks: 4
+                },
+                {
+                    id: 'ext_3',
+                    num: 'Challenge 3: 3-Branch Smoothie Tree Extractions',
+                    title: 'Hotel Breakfast Smoothie Survey',
+                    desc: '100 guests surveyed (60 adults, 40 kids): Adults choose 20 Strawberry, 25 Mango, 15 Banana. Kids choose 10 Strawberry, 20 Mango, 10 Banana. What fraction of guests who chose Strawberry are adults?',
+                    targetVal: 0.667, // 20/30 = 2/3
+                    marks: 4
+                },
+                {
+                    id: 'ext_4',
+                    num: 'Challenge 4: New Housing Development Garage Proof',
+                    title: 'Garage Percentage Proof',
+                    desc: '120 new homes built: 58 are houses and the rest are flats. 64 of the houses have a garage and 26 of the flats have a garage. Calculate the percentage of all homes that have a garage.',
+                    targetVal: 0.75, // 90/120 = 75%
+                    marks: 4
+                }
+            ];
+
+            container.innerHTML = matrixQuestions.map(q => `
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-4 hover:border-purple-400 transition-all">
+                    <div class="flex justify-between items-start flex-wrap gap-2">
+                        <div>
+                            <span class="px-2.5 py-1 bg-purple-100 text-purple-800 text-[11px] font-bold rounded-lg uppercase tracking-wider">${q.num}</span>
+                            <h3 class="text-base font-bold text-slate-900 mt-1">${q.title}</h3>
+                        </div>
+                        <span class="text-xs font-mono font-bold bg-slate-200 text-slate-700 px-2.5 py-1 rounded-md">${q.marks} Marks</span>
+                    </div>
+
+                    <p class="text-xs text-slate-700 leading-relaxed">${q.desc}</p>
+
+                    <div class="flex items-center gap-3 flex-wrap">
+                        <input type="text" id="input_${q.id}" onkeydown="if(event.key==='Enter') checkCalculatedQuestion('${q.id}', ${q.targetVal})" placeholder="Enter answer..." class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-mono font-bold w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                        <button onclick="checkCalculatedQuestion('${q.id}', ${q.targetVal})" class="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold rounded-xl shadow transition-all">
+                            Submit Answer
+                        </button>
+                    </div>
+                    <div id="feedback_${q.id}" class="hidden"></div>
+                </div>
+            `).join('');
+
+            try {
+                if (window.MathJax && MathJax.typesetPromise) {
+                    MathJax.typesetPromise();
+                }
+            } catch(e) {}
+        }
+
+        // TASK CHECKER FOR CALCULATED INPUTS
+        function checkCalculatedQuestion(qId, targetVal) {
+            const inputEl = document.getElementById('input_' + qId);
+            const feedbackEl = document.getElementById('feedback_' + qId);
+            if (!inputEl) return;
+            
+            const rawVal = inputEl.value;
+            const parsedVal = parseMathInput(rawVal);
+
+            let isCorrect = false;
+
+            if (!isNaN(parsedVal)) {
+                const absDiff = Math.abs(parsedVal - targetVal);
+                const relDiff = absDiff / (targetVal || 1);
+                if (absDiff < 0.02 || relDiff < 0.02) {
+                    isCorrect = true;
+                }
+            }
+
+            let correctAnsDisplay = targetVal.toString();
+            if (qId === 'calc_q1') correctAnsDisplay = "7/12 (28 out of 48)";
+            else if (qId === 'calc_q2') correctAnsDisplay = "20% (18 out of 90)";
+            else if (qId === 'calc_q3') correctAnsDisplay = "57/64 (approx. 0.891 or 89.1%)";
+            else if (qId === 'calc_q4') correctAnsDisplay = "33.3% or 1/3 (50 out of 150)";
+            else if (qId === 'calc_q5') correctAnsDisplay = "50 females";
+            else if (qId === 'calc_q6') correctAnsDisplay = "10 local passengers";
+            else if (qId === 'ext_1') correctAnsDisplay = "48 adults";
+            else if (qId === 'ext_2') correctAnsDisplay = "33.3% or 1/3 (60/180)";
+            else if (qId === 'ext_3') correctAnsDisplay = "2/3 (20/30)";
+            else if (qId === 'ext_4') correctAnsDisplay = "75% (90/120)";
+
+            const stepSolutions = {
+                'calc_q1': `
+                    <div class="mt-2 text-[11px] text-slate-700 space-y-1.5 border-t border-rose-200 pt-2 font-sans">
+                        <p class="font-bold text-rose-900"><i class="fa-solid fa-list-ol mr-1"></i> Step-by-Step Solution:</p>
+                        <ol class="list-decimal list-inside space-y-1 text-slate-700">
+                            <li>Total members = 180. Men = \\(\\frac{4}{9} \\times 180 = 80\\), Women = \\(100\\).</li>
+                            <li>Men in HIIT = \\(0.35 \\times 80 = 28\\).</li>
+                            <li>Women ratio (Yoga:Pilates:HIIT = 5:3:2) \\(\\implies\\) Women in HIIT = \\(\\frac{2}{10} \\times 100 = 20\\).</li>
+                            <li>Total HIIT attendees = \\(28 + 20 = 48\\).</li>
+                            <li>Fraction of HIIT attendees who are men = \\(\\frac{28}{48} =\\) <strong>\\(\\frac{7}{12}\\)</strong>.</li>
+                        </ol>
+                    </div>
+                `,
+                'calc_q2': `
+                    <div class="mt-2 text-[11px] text-slate-700 space-y-1.5 border-t border-rose-200 pt-2 font-sans">
+                        <p class="font-bold text-rose-900"><i class="fa-solid fa-list-ol mr-1"></i> Step-by-Step Solution:</p>
+                        <ol class="list-decimal list-inside space-y-1 text-slate-700">
+                            <li>Domestic passengers = \\(\\frac{5}{8} \\times 240 = 150\\). International = \\(240 - 150 = 90\\).</li>
+                            <li>Domestic screened = \\(0.12 \\times 150 = 18\\).</li>
+                            <li>Total screened across all passengers = \\(0.15 \\times 240 = 36\\).</li>
+                            <li>International screened = \\(36 - 18 = 18\\).</li>
+                            <li>Percentage of international screened = \\(\\frac{18}{90} =\\) <strong>20%</strong>.</li>
+                        </ol>
+                    </div>
+                `,
+                'calc_q3': `
+                    <div class="mt-2 text-[11px] text-slate-700 space-y-1.5 border-t border-rose-200 pt-2 font-sans">
+                        <p class="font-bold text-rose-900"><i class="fa-solid fa-list-ol mr-1"></i> Step-by-Step Solution:</p>
+                        <ol class="list-decimal list-inside space-y-1 text-slate-700">
+                            <li>Patients with condition = \\(0.30 \\times 200 = 60\\). Patients without = \\(140\\).</li>
+                            <li>True Positives (Condition &amp; Test Positive) = \\(0.95 \\times 60 = 57\\).</li>
+                            <li>False Positives (No Condition &amp; Test Positive) = \\(0.05 \\times 140 = 7\\).</li>
+                            <li>Total positive tests = \\(57 + 7 = 64\\).</li>
+                            <li>Probability that positive test actually has condition = \\(\\frac{57}{64} =\\) <strong>\\(\\frac{57}{64}\\)</strong>.</li>
+                        </ol>
+                    </div>
+                `,
+                'calc_q4': `
+                    <div class="mt-2 text-[11px] text-slate-700 space-y-1.5 border-t border-rose-200 pt-2 font-sans">
+                        <p class="font-bold text-rose-900"><i class="fa-solid fa-list-ol mr-1"></i> Step-by-Step Solution:</p>
+                        <ol class="list-decimal list-inside space-y-1 text-slate-700">
+                            <li>French = \\(\\frac{2}{5} \\times 150 = 60\\). Remaining = \\(90\\).</li>
+                            <li>Spanish = \\(\\frac{2}{3} \\times 90 = 60\\), German = \\(\\frac{1}{3} \\times 90 = 30\\).</li>
+                            <li>Higher French = \\(0.25 \\times 60 = 15\\). Higher Spanish = \\(\\frac{1}{3} \\times 60 = 20\\). Higher German = \\(0.50 \\times 30 = 15\\).</li>
+                            <li>Total Higher pupils = \\(15 + 20 + 15 = 50\\).</li>
+                            <li>Percentage of all pupils = \\(\\frac{50}{150} =\\) <strong>33.3%</strong> (or <strong>\\(\\frac{1}{3}\\)</strong>).</li>
+                        </ol>
+                    </div>
+                `,
+                'calc_q5': `
+                    <div class="mt-2 text-[11px] text-slate-700 space-y-1.5 border-t border-rose-200 pt-2 font-sans">
+                        <p class="font-bold text-rose-900"><i class="fa-solid fa-list-ol mr-1"></i> Step-by-Step Solution:</p>
+                        <ol class="list-decimal list-inside space-y-1 text-slate-700">
+                            <li>Total females = \\(0.44 \\times 250 = 110\\). Total males = \\(250 - 110 = 140\\).</li>
+                            <li>Female Physics = \\(60 / 2 = 30\\).</li>
+                            <li>Male Biology = \\(140 - (60 \\text{ Physics} + 40 \\text{ Chemistry}) = 40\\).</li>
+                            <li>Female Biology = \\(90 \\text{ Total Biology} - 40 \\text{ Male Biology} =\\) <strong>50</strong>.</li>
+                        </ol>
+                    </div>
+                `,
+                'calc_q6': `
+                    <div class="mt-2 text-[11px] text-slate-700 space-y-1.5 border-t border-rose-200 pt-2 font-sans">
+                        <p class="font-bold text-rose-900"><i class="fa-solid fa-list-ol mr-1"></i> Step-by-Step Solution:</p>
+                        <ol class="list-decimal list-inside space-y-1 text-slate-700">
+                            <li>Express commuters = \\(0.60 \\times 300 = 180\\). Local commuters = \\(120\\).</li>
+                            <li>Express First Class = \\(\\frac{1}{6} \\times 180 = 30\\).</li>
+                            <li>Express First Class makes up 75% of total First Class \\(\\implies 30 = 0.75 \\times \\text{Total First Class} \\implies \\text{Total First Class} = 40\\).</li>
+                            <li>Local First Class = \\(40 - 30 =\\) <strong>10</strong>.</li>
+                        </ol>
+                    </div>
+                `,
+                'ext_1': `
+                    <div class="mt-2 text-[11px] text-slate-700 space-y-1.5 border-t border-rose-200 pt-2 font-sans">
+                        <p class="font-bold text-rose-900"><i class="fa-solid fa-list-ol mr-1"></i> Step-by-Step Solution:</p>
+                        <ol class="list-decimal list-inside space-y-1 text-slate-700">
+                            <li>Adults = \\(\\frac{3}{4} \\times 120 = 90\\). Children = \\(120 - 90 = 30\\).</li>
+                            <li>Children choosing Popcorn = \\(0.40 \\times 30 = 12\\).</li>
+                            <li>Equal popcorn &amp; nachos \\(\\implies 120 / 2 = 60\\) choose Popcorn in total.</li>
+                            <li>Adults choosing Popcorn = \\(60 - 12 =\\) <strong>48</strong>.</li>
+                        </ol>
+                    </div>
+                `,
+                'ext_2': `
+                    <div class="mt-2 text-[11px] text-slate-700 space-y-1.5 border-t border-rose-200 pt-2 font-sans">
+                        <p class="font-bold text-rose-900"><i class="fa-solid fa-list-ol mr-1"></i> Step-by-Step Solution:</p>
+                        <ol class="list-decimal list-inside space-y-1 text-slate-700">
+                            <li>Total riding scooter = 140. Non-car scooter riders = 80.</li>
+                            <li>Scooter riders who DO drive a car = \\(140 - 80 = 60\\).</li>
+                            <li>Percentage of 180 car drivers = \\(\\frac{60}{180} =\\) <strong>33.3%</strong> (or <strong>\\(\\frac{1}{3}\\)</strong>).</li>
+                        </ol>
+                    </div>
+                `,
+                'ext_3': `
+                    <div class="mt-2 text-[11px] text-slate-700 space-y-1.5 border-t border-rose-200 pt-2 font-sans">
+                        <p class="font-bold text-rose-900"><i class="fa-solid fa-list-ol mr-1"></i> Step-by-Step Solution:</p>
+                        <ol class="list-decimal list-inside space-y-1 text-slate-700">
+                            <li>Total choosing Strawberry = \\(20 \\text{ (adults)} + 10 \\text{ (kids)} = 30\\).</li>
+                            <li>Fraction of Strawberry drinkers who are adults = \\(\\frac{20}{30} =\\) <strong>\\(\\frac{2}{3}\\)</strong>.</li>
+                        </ol>
+                    </div>
+                `,
+                'ext_4': `
+                    <div class="mt-2 text-[11px] text-slate-700 space-y-1.5 border-t border-rose-200 pt-2 font-sans">
+                        <p class="font-bold text-rose-900"><i class="fa-solid fa-list-ol mr-1"></i> Step-by-Step Solution:</p>
+                        <ol class="list-decimal list-inside space-y-1 text-slate-700">
+                            <li>Total homes with a garage = \\(64 + 26 = 90\\).</li>
+                            <li>Percentage = \\(\\frac{90}{120} = \\frac{3}{4} =\\) <strong>75%</strong>.</li>
+                        </ol>
+                    </div>
+                `
+            };
+
+            if (isCorrect) {
+                inputEl.className = "px-3.5 py-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 text-xs font-mono font-bold w-full sm:w-64 focus:outline-none";
+                showToast("Correct Answer!", "Your calculation is accurate. Excellent work!", "success");
+                
+                if (feedbackEl) {
+                    feedbackEl.classList.remove('hidden');
+                    feedbackEl.className = "p-3 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-semibold flex items-center gap-2";
+                    feedbackEl.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 text-sm"></i> <span><strong>Correct!</strong> Answer: <strong>${correctAnsDisplay}</strong>.</span>`;
+                }
+
+                incrementScore(qId);
+            } else {
+                inputEl.className = "px-3.5 py-2 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-900 text-xs font-mono font-bold w-full sm:w-64 focus:outline-none";
+                showToast("Incorrect Answer", `The correct answer is: ${correctAnsDisplay}`, "error");
+
+                if (feedbackEl) {
+                    feedbackEl.classList.remove('hidden');
+                    feedbackEl.className = "p-4 rounded-xl bg-rose-50 border-2 border-rose-300 text-rose-950 text-xs font-semibold space-y-2";
+                    feedbackEl.innerHTML = `
+                        <div class="flex items-center gap-2 text-rose-800 font-bold text-xs">
+                            <i class="fa-solid fa-circle-xmark text-rose-600 text-sm"></i>
+                            <span>Incorrect. The correct answer is: <strong>${correctAnsDisplay}</strong></span>
+                        </div>
+                        ${stepSolutions[qId] || ''}
+                    `;
+                }
+            }
+
+            try {
+                if (window.MathJax && MathJax.typesetPromise) {
+                    MathJax.typesetPromise();
+                }
+            } catch(e) {}
+        }
+
+        // INITIALIZATION ON WINDOW LOAD
+        window.onload = function() {
+            renderSimWorkspace();
+            renderWorkedExamples();
+            renderTFTasks();
+            renderCalculatedQuestions();
+            renderExtensionTasks();
+        };
+    </script>
+</body>
+</html>
